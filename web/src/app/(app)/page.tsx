@@ -72,8 +72,7 @@ export default async function Overview({ searchParams }: { searchParams: Search 
 
   return (
     <>
-      {/* First screen = the approved layout (shortage view). The national
-          stock section starts one scroll below it. */}
+      {/* Shortage view first; national stock and the charts follow directly. */}
       <div className="first-screen">
       <ReportHead title="Days of supply by wilaya" />
 
@@ -188,54 +187,6 @@ export default async function Overview({ searchParams }: { searchParams: Search 
       </div>
       </div>
 
-      <section className="section" aria-labelledby="national-title">
-        <div className="section-head">
-          <h2 className="section-title" id="national-title">National stock by blood group</h2>
-          <p className="section-note">All hospitals · usable now (range @&gt; now())</p>
-        </div>
-        <Tiles
-          tiles={[
-            { label: 'Usable bags', value: fmtInt(totals.bags), note: 'red cells, plasma, platelets', spark: a.collected_weekly.map((w) => w.bags) },
-            { label: 'Wilaya-groups at critical (LL)', value: String(critAll), note: 'under 2 days of supply', critical: critAll > 0 },
-            { label: 'Bags expiring within 7 days', value: fmtInt(totals.exp), note: 'next 14 days below', spark: a.expiring_daily.map((d) => d.red_cells + d.other) },
-            { label: 'Open transfer requests', value: fmtInt(requests.data.length), note: 'requests per day, 30 days', spark: a.requests_daily.map((d) => d.requests) },
-          ]}
-        />
-        <div className="results-wrap">
-          <table className="results">
-            <thead>
-              <tr>
-                <th scope="col">Group</th>
-                <th scope="col" className="num">Red cells</th>
-                <th scope="col" className="num">Plasma</th>
-                <th scope="col" className="num">Platelets</th>
-                <th scope="col" className="num">Expiring ≤ 7 d</th>
-                <th scope="col">National days of supply · ref. 5+</th>
-                <th scope="col">Flag</th>
-              </tr>
-            </thead>
-            <tbody>
-              {stock.data.groups.map((g) => {
-                const use = usePerDay.get(g.blood_type);
-                const days = use ? g.red_cells / use : null;
-                return (
-                  <tr key={g.blood_type} className={flagOf(days) === 'LL' ? 'is-ll' : undefined}>
-                    <td><Grp g={g.blood_type} /></td>
-                    <td className="num">{fmtInt(g.red_cells)}</td>
-                    <td className="num">{fmtInt(g.plasma)}</td>
-                    <td className="num">{fmtInt(g.platelets)}</td>
-                    <td className="num">{fmtInt(g.expiring_7d)}</td>
-                    <td><RangeBar days={days} /></td>
-                    <td><Flag days={days} /></td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-        <Sql sql={Q2_STOCK} label="Q2 · GROUP BY with FILTER" ms={stock.ms} />
-      </section>
-
       <section className="section charts-section" aria-labelledby="trends-title">
         <div className="section-head">
           <h2 className="section-title" id="trends-title">Trends</h2>
@@ -275,6 +226,54 @@ export default async function Overview({ searchParams }: { searchParams: Search 
             <Columns points={col.points} series={col.series} labelEvery={3} />
           </Chart>
         </ChartGrid>
+      </section>
+
+      <section className="section" aria-labelledby="national-title">
+        <div className="section-head">
+          <h2 className="section-title" id="national-title">National stock by blood group</h2>
+          <p className="section-note">All hospitals · usable now (range @&gt; now())</p>
+        </div>
+        <Tiles
+          tiles={[
+            { label: 'Usable bags', value: fmtInt(totals.bags), note: 'red cells, plasma, platelets', spark: a.collected_weekly.map((w) => w.bags) },
+            { label: 'Wilaya-groups at critical (LL)', value: String(critAll), note: 'under 2 days of supply', critical: critAll > 0 },
+            { label: 'Bags expiring within 7 days', value: fmtInt(totals.exp), note: 'next 14 days in Trends', spark: a.expiring_daily.map((d) => d.red_cells + d.other) },
+            { label: 'Open transfer requests', value: fmtInt(requests.data.length), note: 'requests per day, 30 days', spark: a.requests_daily.map((d) => d.requests) },
+          ]}
+        />
+        <div className="results-wrap">
+          <table className="results">
+            <thead>
+              <tr>
+                <th scope="col">Group</th>
+                <th scope="col" className="num">Red cells</th>
+                <th scope="col" className="num">Plasma</th>
+                <th scope="col" className="num">Platelets</th>
+                <th scope="col" className="num">Expiring ≤ 7 d</th>
+                <th scope="col">National days of supply · ref. 5+</th>
+                <th scope="col">Flag</th>
+              </tr>
+            </thead>
+            <tbody>
+              {stock.data.groups.map((g) => {
+                const use = usePerDay.get(g.blood_type);
+                const days = use ? g.red_cells / use : null;
+                return (
+                  <tr key={g.blood_type} className={flagOf(days) === 'LL' ? 'is-ll' : undefined}>
+                    <td><Grp g={g.blood_type} /></td>
+                    <td className="num">{fmtInt(g.red_cells)}</td>
+                    <td className="num">{fmtInt(g.plasma)}</td>
+                    <td className="num">{fmtInt(g.platelets)}</td>
+                    <td className="num">{fmtInt(g.expiring_7d)}</td>
+                    <td><RangeBar days={days} /></td>
+                    <td><Flag days={days} /></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <Sql sql={Q2_STOCK} label="Q2 · GROUP BY with FILTER" ms={stock.ms} />
       </section>
     </>
   );

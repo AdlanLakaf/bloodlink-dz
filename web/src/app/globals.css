@@ -222,8 +222,8 @@ select, input {
 .row-link:hover { text-decoration: underline; }
 .results tbody tr { cursor: default; }
 
-/* the approved first screen owns the viewport; later sections follow a scroll */
-.first-screen { min-height: calc(100vh - 28px); }
+/* no min-height: a full-viewport first screen left a blank band that hid
+   the national stock and the charts below the fold */
 
 /* forms */
 .form { display: grid; gap: 12px; }
@@ -375,7 +375,8 @@ select, input {
 .tone-u1 { --tone: var(--viz-u1); } .tone-u2 { --tone: var(--viz-u2); } .tone-u3 { --tone: var(--viz-u3); }
 .tone-accent { --tone: var(--viz-accent); } .tone-muted { --tone: var(--viz-muted); } .tone-critical { --tone: var(--viz-critical); }
 
-.chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 28px 40px; margin-top: 8px; }
+.chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 40px; margin-top: 8px; } /* 2 x 2: four charts never leave one orphan */
+@media (max-width: 900px) { .chart-grid { grid-template-columns: minmax(0, 1fr); } }
 .chart { margin: 0; min-width: 0; display: grid; gap: 10px; align-content: start; }
 .chart-wide { grid-column: 1 / -1; }
 .chart-title { font-size: 15px; margin: 0; line-height: 1.35; }
