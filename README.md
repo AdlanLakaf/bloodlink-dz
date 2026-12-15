@@ -146,7 +146,7 @@ for f in 05_seed 06_indexes 08_access; do psql "$DATABASE_URL" -v ON_ERROR_STOP=
 cd api && npm install && npm run dev
 
 # 3. Dashboard (in another terminal)
-cd web && npm install && API_URL=http://localhost:3001 SHOW_DEMO_ACCOUNTS=true npm run dev
+cd web && npm install && API_URL=http://localhost:3001 npm run dev
 ```
 
 Checks: `sh api/scripts/smoke.sh` (18 read-only checks) and `sh api/scripts/rbac_test.sh <api-url>`

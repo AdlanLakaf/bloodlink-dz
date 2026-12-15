@@ -19,13 +19,13 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           </p>
         )}
         <LoginForm />
-        {/* Only where the seed's public demo passwords are in use (local runs).
-            The live deployment rotates them, so it never lists them. */}
-        {process.env.SHOW_DEMO_ACCOUNTS === 'true' && (
+        {/* Demo help for the course presentation. The password comes from the
+            server env (DEMO_PASSWORD, never in git); a local copy falls back to
+            the seed's public password. */}
         <details className="demo-accounts">
           <summary>Demo accounts</summary>
           <p>
-            Password for all: <code>BloodLink-demo-2026</code>
+            Password for all: <code>{process.env.DEMO_PASSWORD || 'BloodLink-demo-2026'}</code>
           </p>
           <ul>
             <li>
@@ -40,7 +40,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           </ul>
           <p className="synthetic">All data is synthetic.</p>
         </details>
-        )}
       </div>
     </main>
   );

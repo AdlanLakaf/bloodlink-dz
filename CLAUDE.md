@@ -36,7 +36,7 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/06_indexes.sql
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/08_access.sql
 # run 07_queries.sql again (with indexes) and compare EXPLAIN ANALYZE times
 ```
-Demo API keys: hospital *n* has key `bl_demo_n` (migrated by 08 into `api_key`, hash only). Demo logins: `manager@bloodlink.dz`, `hospital<n>@bloodlink.dz`, `centre31`–`centre35@bloodlink.dz`, password `BloodLink-demo-2026`. Replace all of these before any real use. **Live Railway (15 Dec 2026):** already rotated, because the repo is public: every account's password is `DEMO_PASSWORD` in `.env`, the `bl_demo_n` keys are revoked, and `smoke.sh` uses `HOSPITAL_KEY` from `.env`. The live login page hides the demo list (`SHOW_DEMO_ACCOUNTS` is only set in `web/.env.local`).
+Demo API keys: hospital *n* has key `bl_demo_n` (migrated by 08 into `api_key`, hash only). Demo logins: `manager@bloodlink.dz`, `hospital<n>@bloodlink.dz`, `centre31`–`centre35@bloodlink.dz`, password `BloodLink-demo-2026`. Replace all of these before any real use. **Live Railway (15 Dec 2026):** already rotated, because the repo is public: every account's password is `DEMO_PASSWORD` in `.env`, the `bl_demo_n` keys are revoked, and `smoke.sh` uses `HOSPITAL_KEY` from `.env`. The login page's demo help shows `DEMO_PASSWORD` from the web service env (set on Railway, never in git), else the seed password.
 
 ## Next tasks, in this order
 1. **`db/07_queries.sql`**: Q1–Q6 from PROJECT.md, each commented (purpose and database feature shown) and each wrapped in `EXPLAIN (ANALYZE)`. Also add `db/backup.sh` (`pg_dump` to `./backups/`).
