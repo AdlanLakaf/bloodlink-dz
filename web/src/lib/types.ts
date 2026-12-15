@@ -142,3 +142,37 @@ export type Analytics = {
   regions: { region: string; red_cells: number; per_day: number; days_of_supply: number | null }[];
   facilities: { id: number; name: string; type: 'CHU' | 'EPH' | 'CTS'; red_cells: number; rank: number }[];
 };
+
+/** GET /system/health (managers): API process, database probe, endpoints. */
+export type EndpointHealth = {
+  method: string;
+  url: string;
+  public: boolean;
+  access: string;
+  purpose: string;
+  calls: number;
+  ok: number;
+  client_errors: number;
+  server_errors: number;
+  p50_ms: number | null;
+  p95_ms: number | null;
+  last_status: number | null;
+  last_at: string | null;
+};
+export type SystemHealth = {
+  started_at: string;
+  uptime_s: number;
+  node: string;
+  memory_mb: number;
+  db: {
+    ok: boolean;
+    latency_ms: number | null;
+    version?: string;
+    size?: string;
+    connections?: number;
+    connected_as?: string;
+    error?: string;
+    pool: { total: number; idle: number; waiting: number };
+  };
+  routes: EndpointHealth[];
+};

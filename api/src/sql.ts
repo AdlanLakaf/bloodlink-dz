@@ -397,3 +397,12 @@ SELECT h.id, h.name, h.type, count(b.id) AS red_cells,
                        AND b.component = 'red_cells' AND b.shelf_life @> now()
  GROUP BY h.id
  ORDER BY red_cells DESC`;
+
+// System health probe (GET /system/health): server version, database size,
+// and how many connections the database holds (all clients, not only ours).
+export const SYSTEM_DB = `
+SELECT current_setting('server_version')               AS version,
+       pg_size_pretty(pg_database_size(current_database())) AS size,
+       (SELECT count(*)::int FROM pg_stat_activity
+         WHERE datname = current_database())            AS connections,
+       current_user                                     AS connected_as`;

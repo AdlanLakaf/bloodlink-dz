@@ -95,7 +95,7 @@ Three roles, checked by the API **and** repeated by the database.
 | API keys | ✅ create, approve, revoke | request, revoke own | request, revoke own |
 
 API keys follow a **request → approve** flow. The key is shown once; only its SHA-256 hash is stored.
-A read-only key can only use `GET`.
+A read-only key can only use `GET`. Managers also get an **API health** view: every endpoint as a tree, with who may call it, its calls, errors and p95 response time, plus a live database probe.
 
 ## 📸 Screenshots
 

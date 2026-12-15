@@ -7,6 +7,7 @@ import type { ApiKey, Hospital } from '@/lib/types';
 import { ReportHead, Sql } from '@/components/report';
 import { ActionForm } from '@/components/forms';
 import { Chart, ChartGrid, Split, Tiles } from '@/components/charts';
+import { KeysTabs } from '@/components/KeysTabs';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,6 +31,7 @@ export default async function KeysPage() {
   return (
     <>
       <ReportHead title="API keys" />
+      {isManager && <KeysTabs current="keys" />}
       <Tiles
         tiles={[
           { label: 'Active keys', value: String(count('active')), note: `${readOnly} read-only` },

@@ -13,6 +13,8 @@ import hospitals from './routes/hospitals.js';
 import requests from './routes/requests.js';
 import shortages from './routes/shortages.js';
 import stock from './routes/stock.js';
+import system from './routes/system.js';
+import { installMonitor } from './monitor.js';
 
 declare module 'fastify' {
   interface FastifyRequest {
@@ -38,6 +40,7 @@ app.addHook('onRequest', async (req) => {
   }
 });
 app.setErrorHandler(errorHandler);
+installMonitor(app); // before the routes: it lists them as they register
 
 // No CORS plugin on purpose: the dashboard calls the API from its server,
 // and hospital software calls it server-to-server, never from a browser.
@@ -52,6 +55,7 @@ await app.register(requests);
 await app.register(donors);
 await app.register(shortages);
 await app.register(hospitals);
+await app.register(system);
 
 const role = await assertLeastPrivilege();
 app.log.info(`connected to the database as ${role}`);

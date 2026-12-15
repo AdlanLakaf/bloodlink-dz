@@ -41,7 +41,7 @@ export function Rail({ role, name, facility }: { role: Role; name: string; facil
       </Link>
       <nav aria-label="Pages">
         {PAGES[role].map((p) => (
-          <Link key={p.href} className="item" href={p.href} aria-current={path === p.href ? 'page' : undefined}>
+          <Link key={p.href} className="item" href={p.href} aria-current={path === p.href || (p.href !== '/' && path.startsWith(p.href + '/')) ? 'page' : undefined}>
             {p.label}
           </Link>
         ))}

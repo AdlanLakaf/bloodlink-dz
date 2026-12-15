@@ -44,6 +44,7 @@ Auth: `Authorization: Bearer <session token>` (from login) or `X-API-Key` (an ap
 | `GET/POST /api-keys` | logged-in user | staff: pending request for own facility; manager: active key, any facility or national |
 | `POST /api-keys/:id/approve`, `/reject` | M | RLS policy `api_key_decide`: staff can never approve |
 | `POST /api-keys/:id/revoke` | M, or staff for own keys | |
+| `GET /system/health` | M | uptime, a live database probe, and every endpoint with calls, errors and p50/p95 since the API started (in memory: route patterns only, no ids or bodies) |
 
 A `read` key may only use GET routes (403 otherwise). Keys cannot manage keys or accounts.
 

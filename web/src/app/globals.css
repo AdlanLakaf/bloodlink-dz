@@ -457,3 +457,54 @@ select, input {
 @media (max-width: 760px) { .tile + .tile { padding-left: 0; border-left: 0; } .tile { border-bottom: 1px solid var(--rule); } }
 @media (prefers-reduced-motion: reduce) { .col, .hbar { transition: none; } }
 .xlabels span:last-child { display: flex; justify-content: flex-end; } /* the last date grows leftwards, never past the edge */
+
+/* ---- API health: endpoint tree ----------------------------------------
+   A file-tree drawn with hairlines: resource groups under the API root,
+   endpoints under each group. Method tags are neutral (shape + text), and
+   failures are marked in ink with a filled square: red stays reserved for
+   critical blood shortages. */
+.ep-tree { font-size: 14px; }
+.ep-root { margin: 4px 0 2px; color: var(--ink-3); }
+.ep-root code, .ep-group-name code, .ep-path code { font-family: var(--mono); font-size: 13px; }
+.ep-group { position: relative; padding-left: 18px; border-left: 1px solid var(--rule-strong); margin-left: 6px; }
+.ep-group:last-child { border-left-color: transparent; }
+.ep-group:last-child::before { content: ''; position: absolute; left: -1px; top: 0; height: 22px; border-left: 1px solid var(--rule-strong); }
+.ep-group-name { position: relative; display: flex; align-items: baseline; gap: 12px; margin: 0; padding: 12px 0 4px; font-weight: 700; }
+.ep-group-name::before { content: ''; position: absolute; left: -18px; top: 22px; width: 12px; border-top: 1px solid var(--rule-strong); }
+.ep-group-name span { font-weight: 400; color: var(--ink-3); font-size: 12px; }
+.ep-group ul { list-style: none; margin: 0 0 4px 6px; padding: 0 0 0 16px; border-left: 1px solid var(--rule); }
+.ep {
+  position: relative; display: grid; align-items: center; gap: 4px 14px;
+  grid-template-columns: 58px minmax(0, 1fr) 64px 118px 52px 64px 92px;
+  padding: 7px 0; border-bottom: 1px solid var(--rule);
+}
+.ep::before { content: ''; position: absolute; left: -16px; top: 19px; width: 10px; border-top: 1px solid var(--rule); }
+.ep:hover { background: var(--select); }
+.ep-method { font: 700 11px/1 var(--mono); letter-spacing: .02em; padding: 4px 0; text-align: center; border: 1px solid var(--rule-strong); border-radius: 4px; color: var(--ink-2); }
+.ep-method.m-get { background: var(--paper-2); }
+.ep-method.m-post { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.ep-method.m-put, .ep-method.m-patch { border-style: dashed; }
+.ep-method.m-delete { border-color: var(--ink); color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
+.ep-path { display: flex; flex-direction: column; min-width: 0; }
+.ep-path code { overflow-wrap: anywhere; }
+.ep-path small { color: var(--ink-3); font-size: 12px; }
+.ep-access { font-size: 12px; color: var(--ink-2); }
+.ep-health { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-2); }
+.ep-health i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.h-ok i { background: var(--viz-accent); }
+.h-idle i { border: 1px solid var(--ink-3); }
+.h-recovered i { background: var(--viz-muted); border-radius: 1px; }
+.h-failing { color: var(--ink); font-weight: 700; }
+.h-failing i { background: var(--ink); border-radius: 1px; }
+.ep-num { text-align: right; font-variant-numeric: tabular-nums; font-size: 13px; }
+.ep-last { font-size: 12px; color: var(--ink-3); text-align: right; white-space: nowrap; }
+.ep-legend { margin: 12px 0 0; color: var(--ink-3); font-size: 12px; max-width: 70ch; }
+@media (max-width: 1280px) {
+  .ep { grid-template-columns: 58px minmax(0, 1fr) 58px 110px 48px 60px; }
+  .ep-last { display: none; }
+}
+@media (max-width: 760px) {
+  .ep { grid-template-columns: 52px minmax(0, 1fr) auto; }
+  .ep-access, .ep-num, .ep-last { display: none; }
+}
+.panel-gap { margin-top: 28px; }
