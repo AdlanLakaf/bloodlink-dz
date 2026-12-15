@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BloodLink DZ — A Cloud Object-Relational Database for Shared Blood Stock</title>
+<style>
+@page {
+  size: A4;
+  margin: 22mm 22mm 22mm 22mm;
+  @top-left { content: "BloodLink DZ — Cloud Databases Mini-Project"; font: 7.5pt "Inter"; color: #8a8a8a; }
+  @top-right { content: "Advanced Databases · M1"; font: 7.5pt "Inter"; color: #8a8a8a; }
+  @bottom-center { content: counter(page); font: 8pt "Inter"; color: #6b6b6b; }
+}
+@page cover { margin: 0; @top-left { content: none; } @top-right { content: none; } @bottom-center { content: none; } }
+@page toc { @top-left { content: none; } @top-right { content: none; } }
+
+:root { --accent: #9b1c2c; --ink: #1d1d1f; --muted: #5f6368; --rule: #e3e3e3; --soft: #f6f5f3; }
+html { font-family: "Bitstream Charter", "Charter", serif; font-size: 10.4pt; line-height: 1.48; color: var(--ink); }
+body { margin: 0; }
+p { margin: 0 0 6pt 0; text-align: justify; hyphens: auto; }
+strong { font-weight: 700; }
+a { color: inherit; text-decoration: none; }
+
+h1, h2, h3, .cover, .toc, th, .label, figcaption, .todo .tag, .kicker { font-family: "Inter", sans-serif; }
+h1 { font-size: 20pt; font-weight: 700; letter-spacing: -0.3pt; margin: 0 0 4pt 0; page-break-before: always; string-set: chapter content(); }
+h1 .num { color: var(--accent); }
+.kicker { font-size: 8pt; text-transform: uppercase; letter-spacing: 1.2pt; color: var(--accent); font-weight: 600; margin-top: 0; page-break-before: always; }
+.kicker + h1 { page-break-before: avoid; }
+h1 + .lede { color: var(--muted); font-size: 10.5pt; margin-bottom: 14pt; border-bottom: 1px solid var(--rule); padding-bottom: 10pt; }
+h2 { font-size: 12.5pt; font-weight: 650; margin: 16pt 0 5pt 0; page-break-after: avoid; }
+h2 .num { color: var(--accent); margin-right: 6pt; }
+h3 { font-size: 10.4pt; font-weight: 650; margin: 10pt 0 3pt 0; page-break-after: avoid; }
+ul, ol { margin: 0 0 6pt 0; padding-left: 15pt; }
+li { margin-bottom: 2pt; }
+
+table { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt 0; font-size: 8.8pt; line-height: 1.35; page-break-inside: avoid; }
+th { text-align: left; font-weight: 600; font-size: 8pt; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4pt; border-bottom: 1.2px solid var(--ink); padding: 4pt 6pt 4pt 0; vertical-align: bottom; }
+td { border-bottom: 1px solid var(--rule); padding: 4pt 6pt 4pt 0; vertical-align: top; }
+td:first-child { font-weight: 600; }
+table.plain td:first-child { font-weight: normal; }
+.num-col { text-align: right; font-variant-numeric: tabular-nums; }
+
+code { font-family: "DejaVu Sans Mono", monospace; font-size: 8.3pt; background: var(--soft); padding: 0.5pt 2pt; border-radius: 2pt; }
+pre { font-family: "DejaVu Sans Mono", monospace; font-size: 7.6pt; line-height: 1.4; background: var(--soft); border-left: 2.5px solid var(--accent); padding: 7pt 9pt; margin: 6pt 0 10pt 0; white-space: pre-wrap; page-break-inside: avoid; }
+pre code { background: none; padding: 0; font-size: inherit; }
+pre .c { color: #7a7a7a; }
+
+figure { margin: 8pt 0 12pt 0; page-break-inside: avoid; }
+figure img { width: 100%; display: block; border: 1px solid var(--rule); border-radius: 3pt; }
+figcaption { font-size: 8.3pt; color: var(--muted); margin-top: 5pt; }
+figcaption b { color: var(--ink); }
+
+.callout { background: var(--soft); border-radius: 3pt; padding: 8pt 10pt; margin: 6pt 0 10pt 0; page-break-inside: avoid; }
+.callout p:last-child { margin-bottom: 0; }
+.todo { border: 1.2px dashed #c9a227; background: #fdf8e6; border-radius: 3pt; padding: 7pt 10pt; margin: 6pt 0 10pt 0; font-size: 9.2pt; page-break-inside: avoid; }
+.todo .tag { display: inline-block; font-size: 7pt; font-weight: 700; letter-spacing: 0.8pt; color: #8a6d00; text-transform: uppercase; margin-bottom: 2pt; }
+.todo p { margin: 0; text-align: left; }
+
+/* Cover */
+.cover { page: cover; page-break-after: always; height: 297mm; position: relative; color: var(--ink); }
+.cover .band { position: absolute; left: 0; top: 0; bottom: 0; width: 9mm; background: var(--accent); }
+.cover .inner { position: absolute; left: 30mm; right: 24mm; top: 34mm; bottom: 28mm; }
+.cover .inst { font-size: 9.5pt; color: var(--muted); line-height: 1.5; }
+.cover .type { margin-top: 38mm; font-size: 9pt; text-transform: uppercase; letter-spacing: 1.6pt; color: var(--accent); font-weight: 600; }
+.cover .title { font-size: 30pt; font-weight: 700; letter-spacing: -0.6pt; line-height: 1.08; margin: 6pt 0 10pt 0; }
+.cover .subtitle { font-size: 13pt; color: var(--muted); line-height: 1.35; max-width: 135mm; font-family: "Bitstream Charter", serif; }
+.cover .meta { position: absolute; bottom: 0; left: 0; right: 0; border-top: 1px solid var(--rule); padding-top: 10pt; font-size: 9pt; display: flex; gap: 14mm; }
+.cover .meta div { flex: 1; }
+.cover .meta .label { font-size: 7pt; text-transform: uppercase; letter-spacing: 1pt; color: var(--muted); margin-bottom: 3pt; }
+.ph { color: #8a6d00; background: #fdf8e6; padding: 0 2pt; }
+
+/* TOC */
+.toc { page: toc; }
+.toc h1 { page-break-before: avoid; }
+.toc ul { list-style: none; padding: 0; margin: 14pt 0 0 0; font-size: 10pt; }
+.toc li { margin: 0; padding: 3.2pt 0; border-bottom: 1px dotted #d6d6d6; }
+.toc li.part { font-weight: 700; border-bottom: none; padding-top: 11pt; font-size: 10.5pt; }
+.toc li.sub { padding-left: 14pt; color: #333; }
+.toc a::after { content: target-counter(attr(href), page); float: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.toc .abstract { margin-top: 18pt; font-family: "Bitstream Charter", serif; font-size: 10pt; }
+.toc .abstract h3 { font-family: "Inter"; margin-top: 0; }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<section class="cover">
+  <div class="band"></div>
+  <div class="inner">
+    <div class="inst">
+      <img src="ubma_logo.png" alt="Université Badji Mokhtar Annaba" style="height:30mm;display:block;margin-bottom:8mm">
+      <b style="color:#1d1d1f">Université Badji Mokhtar – Annaba</b><br>
+      Department of Computer Science<br>
+      Master 1 · Advanced Databases
+    </div>
+    <div class="type">Mini-project report · Cloud Databases</div>
+    <div class="title">BloodLink DZ</div>
+    <div class="subtitle">A cloud object-relational database for sharing blood-bag stock between hospital blood banks in Algeria</div>
+    <div class="meta">
+      <div><div class="label">Team</div>Lakaf Adlane<br>Lakroun Mohamed Raid<br>Djaoued Mehdi<br>Younes Mohamed Cherif</div>
+      <div><div class="label">Supervised by</div>Dr. Klai</div>
+      <div><div class="label">Submitted</div>16 December 2026<br>Academic year 2026/2027</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TOC ============ -->
+<section class="toc">
+  <h1 style="string-set:none">Contents</h1>
+  <ul>
+    <li><a href="#intro">Introduction</a></li>
+    <li class="part">Part 1 — Theoretical study</li>
+    <li class="sub"><a href="#p11">1.1 Context and motivation</a></li>
+    <li class="sub"><a href="#p12">1.2 Deployment and service models</a></li>
+    <li class="sub"><a href="#p13">1.3 Types of cloud databases</a></li>
+    <li class="sub"><a href="#p14">1.4 Core architecture and mechanisms</a></li>
+    <li class="sub"><a href="#p15">1.5 Security and governance</a></li>
+    <li class="sub"><a href="#p16">1.6 Comparison of providers</a></li>
+    <li class="sub"><a href="#p17">1.7 Application selection and justification</a></li>
+    <li class="part">Part 2 — Implementation</li>
+    <li class="sub"><a href="#p21">2.1 Problem statement</a></li>
+    <li class="sub"><a href="#p22">2.2 Dataset</a></li>
+    <li class="sub"><a href="#p23">2.3 Database selection and design</a></li>
+    <li class="sub"><a href="#p24">2.4 Cloud environment setup</a></li>
+    <li class="sub"><a href="#p25">2.5 Implementation</a></li>
+    <li class="sub"><a href="#p26">2.6 Execution and results</a></li>
+    <li class="sub"><a href="#p27">2.7 Evaluation</a></li>
+    <li class="part" style="padding-top:11pt"><a href="#concl">Conclusion</a></li>
+    <li><a href="#refs">References</a></li>
+  </ul>
+  <div class="abstract">
+    <h3>Abstract</h3>
+    <p>Hospital blood banks in Algeria each track their own stock, so shortages in one wilaya and expired bags in another go unseen. This project designs and deploys BloodLink DZ, a shared PostgreSQL database hosted on the Railway cloud platform. The database uses object-relational features (user-defined types, table inheritance, range types, an exclusion constraint and SQL functions) to model the domain precisely, and it is reached only through a small REST API, so that hospital software can read and write the shared stock with an API key. Part 1 studies cloud databases in general; Part 2 presents the design, the scripts, the queries and an evaluation of performance, cost and security.</p>
+  </div>
+</section>
+
+<!-- ============ INTRO ============ -->
+<div class="kicker">Introduction</div>
+<h1 id="intro">Introduction</h1>
+<p class="lede">Why a shared blood-stock database is a good test case for cloud databases.</p>
+
+<p>Blood is a perishable resource: red-cell concentrates last about 42 days, and platelets only a few days. In Algeria, each hospital blood bank keeps its own register of donors and bags. When a hospital needs rare blood, such as O−, staff phone other hospitals one by one, while bags of the same group may be expiring unused in another wilaya.</p>
+<p>A single shared database would make this stock visible to everyone at once. Such a database must be reachable at any hour from hospitals in 69 wilayas, must never hand the same bag out twice, and must protect donors' health data. These are exactly the problems cloud databases are designed to address: availability, consistency at scale and controlled access, without each hospital running its own server.</p>
+<p>The objective of this mini-project is twofold. <strong>Part 1</strong> studies cloud databases from a theoretical point of view: definitions, service models, database types, internal mechanisms, security, and a comparison of providers. <strong>Part 2</strong> applies this study to a concrete use case, <em>BloodLink DZ</em>: an object-relational PostgreSQL database deployed on Railway, loaded with a realistic synthetic dataset, queried through six operations, and exposed through a small REST API to a dashboard and to external hospital software.</p>
+<p>The scope is kept deliberately small. Features that belong to a production system but add nothing to a database study, such as user accounts, rate limiting or a mobile application, are left out. Every design decision in Part 2 is stated together with the reason it was made and the alternative it was preferred to.</p>
+
+<!-- ============ PART 1 ============ -->
+<div class="kicker">Part 1</div>
+<h1>Theoretical study</h1>
+<p class="lede">Cloud databases in general: what they are, how they work, how they are secured, and which services exist.</p>
+<h2 id="p11"><span class="num">1.1</span> Context and motivation</h2>
+
+<p><strong>Definition.</strong> NIST defines cloud computing as a model for on-demand network access to a shared pool of configurable computing resources that can be provisioned and released quickly with minimal management effort. It names five essential characteristics: on-demand self-service, broad network access, resource pooling, rapid elasticity and measured service [1]. A <strong>cloud database</strong> is a database that runs on such a platform. It is either delivered as a managed service (Database-as-a-Service, DBaaS) or installed by the user on virtual machines rented from a cloud provider.</p>
+
+<h3>From on-premise to cloud</h3>
+<ol>
+  <li><strong>On-premise:</strong> the organisation buys servers, installs the DBMS, and is responsible for hardware, power, backups, patching and capacity planning.</li>
+  <li><strong>Virtualisation:</strong> several database servers share physical hardware, which improves utilisation, but the organisation still owns and operates everything.</li>
+  <li><strong>Cloud IaaS:</strong> servers are rented by the hour; hardware is the provider's problem, but the DBMS is still administered by the user.</li>
+  <li><strong>DBaaS and serverless:</strong> the provider runs the DBMS itself, including backups, patching, replication and, in serverless offers, automatic scaling down to zero.</li>
+</ol>
+
+<h3>Problems that cloud databases address</h3>
+<table class="plain">
+  <tr><th style="width:22%">Problem</th><th>On-premise situation</th><th>Cloud answer</th></tr>
+  <tr><td><b>Scalability</b></td><td>Capacity is bought in advance for the expected peak; growing means new hardware and weeks of delay.</td><td>Resources are added in minutes, vertically (a bigger instance) or horizontally (more nodes, replicas, shards).</td></tr>
+  <tr><td><b>Availability</b></td><td>A single server room is a single point of failure.</td><td>Replication across machines and data centres, automatic failover, provider-level service agreements.</td></tr>
+  <tr><td><b>Cost</b></td><td>Large up-front capital expense; idle capacity is paid for anyway.</td><td>Operating expense, billed per use (per hour, per GB, per request).</td></tr>
+  <tr><td><b>Maintenance</b></td><td>Patching, backups, monitoring and upgrades done by local staff.</td><td>Automated by the provider; the team focuses on schema, queries and data.</td></tr>
+</table>
+<p>These benefits come with new concerns: dependence on a provider (lock-in), network latency, recurring costs that can grow with usage, and the question of where the data is physically stored, which matters for personal data (Section 1.5).</p>
+
+<!-- 1.2 -->
+<h2 id="p12"><span class="num">1.2</span> Deployment and service models</h2>
+<h3>Service models: IaaS, PaaS, SaaS</h3>
+<p>Service models differ in how much of the stack the provider manages. For databases, the useful question is: <em>who is responsible for each layer?</em></p>
+<table>
+  <tr><th>Layer</th><th>On-premise</th><th>IaaS (DB on VM)</th><th>PaaS / DBaaS</th><th>SaaS</th></tr>
+  <tr><td>Hardware, network, data centre</td><td>User</td><td>Provider</td><td>Provider</td><td>Provider</td></tr>
+  <tr><td>Operating system</td><td>User</td><td>User</td><td>Provider</td><td>Provider</td></tr>
+  <tr><td>DBMS install, patches, backups, replication</td><td>User</td><td>User</td><td>Provider</td><td>Provider</td></tr>
+  <tr><td>Schema, queries, indexes, access rules</td><td>User</td><td>User</td><td>User</td><td>Provider</td></tr>
+  <tr><td>Data</td><td>User</td><td>User</td><td>User</td><td>User</td></tr>
+</table>
+
+<h3>DBaaS versus self-managed databases on virtual machines</h3>
+<p><strong>Self-managed on a VM</strong> (e.g. PostgreSQL installed on an AWS EC2 instance) gives full control over version, configuration and extensions, but the team must handle backups, high availability and security patches. <strong>DBaaS</strong> (e.g. Amazon RDS, Azure Database for PostgreSQL, Railway's PostgreSQL service) trades some control for automation: the provider operates the engine and the user only connects to it. For a small team, DBaaS removes most of the operational work, which is why it is the dominant choice for new applications.</p>
+
+<h3>Deployment models</h3>
+<ul>
+  <li><strong>Public cloud:</strong> shared infrastructure operated by a provider and rented by many customers (AWS, Azure, Google Cloud, Railway).</li>
+  <li><strong>Private cloud:</strong> cloud-style infrastructure dedicated to one organisation, on its premises or hosted, often chosen for regulatory or sovereignty reasons.</li>
+  <li><strong>Hybrid cloud:</strong> a combination, for example sensitive data kept in a private cloud while analytics run in a public one.</li>
+</ul>
+
+<!-- 1.3 -->
+<h2 id="p13"><span class="num">1.3</span> Types of cloud databases</h2>
+<table>
+  <tr><th style="width:17%">Type</th><th style="width:33%">Data model</th><th style="width:25%">Strengths</th><th>Cloud examples</th></tr>
+  <tr><td>Relational (SQL)</td><td>Tables, rows, keys; SQL; ACID transactions</td><td>Integrity, joins, mature tooling</td><td>Amazon RDS, Azure SQL, Cloud SQL</td></tr>
+  <tr><td>Object-relational</td><td>Relational model extended with user-defined types, inheritance, functions (methods), complex types</td><td>Richer domain modelling, still SQL and ACID</td><td>PostgreSQL services (RDS, Railway), Oracle</td></tr>
+  <tr><td>Document</td><td>JSON-like documents grouped in collections</td><td>Flexible schema, nested data</td><td>MongoDB Atlas, Firestore</td></tr>
+  <tr><td>Key-value</td><td>A value retrieved by a unique key</td><td>Very low latency, huge scale</td><td>DynamoDB, managed Redis</td></tr>
+  <tr><td>Wide-column</td><td>Rows with flexible column families, partitioned by key</td><td>Massive write throughput</td><td>Bigtable, Cassandra services</td></tr>
+  <tr><td>Graph</td><td>Nodes and relationships</td><td>Queries over connections</td><td>Amazon Neptune, Neo4j Aura</td></tr>
+  <tr><td>Distributed SQL</td><td>Relational model spread over many nodes</td><td>SQL with horizontal scaling</td><td>Google Spanner, CockroachDB</td></tr>
+</table>
+<p><strong>Object-relational databases</strong> deserve attention here because they are the type chosen in Part 2. They keep the relational foundation (tables, keys, SQL, transactions) and add object concepts: <em>user-defined types</em> (enumerations, composite types), <em>inheritance</em> between tables, <em>methods</em> written as stored functions, and <em>complex types</em> such as arrays, ranges and JSON. PostgreSQL is the most widely used open-source object-relational DBMS [2].</p>
+
+<!-- 1.4 -->
+<h2 id="p14"><span class="num">1.4</span> Core architecture and mechanisms</h2>
+<h3>Data distribution</h3>
+<p>When data no longer fits one machine, it is <strong>partitioned</strong> (sharded) across nodes. <em>Range partitioning</em> splits by key intervals, such as dates, which suits time-based queries. <em>Hash partitioning</em> spreads keys evenly to avoid hot spots. A good partition key keeps related data together so that most queries touch a single node.</p>
+<h3>Replication</h3>
+<p>Copies of the data are kept on several nodes for availability and read scaling. In <strong>primary–replica</strong> replication, one node accepts writes and streams changes, typically its write-ahead log, to replicas. <strong>Synchronous</strong> replication waits for the replica before confirming a commit, so no data is lost on failover but latency increases. <strong>Asynchronous</strong> replication is faster but may lose the last transactions.</p>
+<h3>Consistency models</h3>
+<p><strong>Strong consistency</strong> means every read sees the latest committed write. <strong>Eventual consistency</strong> only guarantees that replicas converge if writes stop. Intermediate models include read-your-writes and causal consistency. The <strong>CAP theorem</strong> states that during a network partition a distributed system must choose between consistency and availability [3]. PACELC adds that even without partitions there is a trade-off between latency and consistency. Relational DBaaS offers usually favour consistency; many NoSQL services favour availability.</p>
+<h3>Elasticity and auto-scaling</h3>
+<p><strong>Vertical scaling</strong> gives an instance more CPU and memory: it is simple but bounded and may need a restart. <strong>Horizontal scaling</strong> adds nodes, as read replicas or shards. <strong>Auto-scaling</strong> does either automatically from metrics, and serverless databases can scale down to zero when idle.</p>
+<h3>Fault tolerance</h3>
+<p>Cloud databases survive failures through replicas in separate availability zones with automatic failover, continuous backups enabling point-in-time recovery, and the write-ahead log, which lets a crashed node replay committed transactions on restart.</p>
+
+<!-- 1.5 -->
+<h2 id="p15"><span class="num">1.5</span> Security and governance</h2>
+<ul>
+  <li><strong>Shared responsibility:</strong> the provider secures the infrastructure; the customer secures accounts, access rules, network exposure and data.</li>
+  <li><strong>Authentication:</strong> database passwords, cloud identity (IAM) roles, API keys for applications, multi-factor authentication for administrators.</li>
+  <li><strong>Access control:</strong> role-based access control (RBAC) with the principle of least privilege. Fine-grained control goes down to rows: PostgreSQL's <em>row-level security</em> filters the rows each user may see or change [4].</li>
+  <li><strong>Encryption:</strong> TLS in transit; encryption at rest of disks and backups.</li>
+  <li><strong>Network isolation:</strong> private networks and firewalls, so that only the application, not the internet, can reach the database.</li>
+  <li><strong>Auditing and backups:</strong> logs of who accessed what, and tested restores.</li>
+</ul>
+<p><strong>Data privacy and sovereignty.</strong> In Algeria, Law No. 18-07 of 10 June 2018, amended by Law No. 25-11 of 24 July 2025, governs the processing of personal data [5]. It treats health data as sensitive, and it makes the transfer of personal data to a foreign country subject to authorisation by the national authority, the ANPDP [6]. Because most public cloud regions are outside Algeria, this directly affects the choice of provider for any real deployment of health data.</p>
+
+<!-- 1.6 -->
+<h2 id="p16"><span class="num">1.6</span> Comparison of providers and services</h2>
+<p>We compare three services that represent different choices: a simple developer platform (Railway), a full-featured relational DBaaS from a major cloud (Amazon RDS for PostgreSQL), and a NoSQL DBaaS (MongoDB Atlas).</p>
+<table>
+  <tr><th style="width:16%">Criterion</th><th style="width:28%">Railway (PostgreSQL)</th><th style="width:28%">Amazon RDS for PostgreSQL</th><th>MongoDB Atlas</th></tr>
+  <tr><td>Database type</td><td>Relational / object-relational</td><td>Relational / object-relational (also MySQL, MariaDB, Oracle, SQL Server)</td><td>Document (NoSQL)</td></tr>
+  <tr><td>Service model</td><td>PaaS: database as a service next to the app's services</td><td>DBaaS</td><td>DBaaS, on AWS, Azure or Google Cloud</td></tr>
+  <tr><td>Availability</td><td>Single instance on a persistent volume in our setup</td><td>Multi-AZ deployments with automatic failover; read replicas</td><td>Replica sets by default; sharded clusters</td></tr>
+  <tr><td>Backups</td><td>Volume backups (depending on plan) or <code>pg_dump</code> [7]</td><td>Automated backups with point-in-time recovery</td><td>Continuous backups with point-in-time recovery (paid tiers)</td></tr>
+  <tr><td>Scaling</td><td>Vertical, within plan limits</td><td>Vertical; horizontal reads with replicas</td><td>Vertical and horizontal (sharding)</td></tr>
+  <tr><td>Pricing model</td><td>Plan fee plus usage billed per minute</td><td>Per instance-hour, storage and I/O</td><td>Free tier, then per cluster tier</td></tr>
+  <tr><td>Advantages</td><td>Very fast to set up; app and database in one project on a private network</td><td>Mature, highly available, many options</td><td>Flexible schema, built-in horizontal scaling</td></tr>
+  <tr><td>Limitations</td><td>Fewer enterprise features (no managed multi-zone failover in our setup)</td><td>More configuration (VPC, IAM, parameter groups); costs harder to predict</td><td>Joins and multi-document transactions are less natural than in SQL</td></tr>
+  <tr><td>Typical use</td><td>Prototypes, student and small-team projects, small production apps</td><td>Business-critical relational workloads</td><td>Content, catalogues, event data with varying shape</td></tr>
+</table>
+<p>For our use case, Railway and RDS are both suitable because the data is relational. Railway is chosen for its low setup effort and because the team already has a subscription. RDS is what we would recommend for a real national deployment because of its managed high availability.</p>
+
+<!-- 1.7 -->
+<h2 id="p17"><span class="num">1.7</span> Application selection and justification</h2>
+<p><strong>Use case.</strong> BloodLink DZ is a shared database of blood-bag stock for hospital blood banks across Algeria. Hospitals record donations and bags; a national coordinator monitors shortages; hospitals request bags from each other.</p>
+<p><strong>Data involved.</strong> Wilayas, hospitals, donors and staff, blood bags with their blood group, component, status and shelf life, transfer requests between hospitals, and a blood-compatibility reference table.</p>
+<p><strong>Expected results.</strong> Real-time stock per hospital and per blood group; days of supply per wilaya; a ranked list of hospitals able to supply a request; prevention of double allocation and of donations too close together.</p>
+<p><strong>Why a cloud database.</strong> Many sites must share one source of truth at all times, and no hospital should have to operate a server. Load also varies, for example during donation campaigns.</p>
+<p><strong>Why an object-relational database.</strong> The data is strongly linked and needs ACID transactions, so a relational base is required. Object-relational features then model the domain more precisely: a blood group is a type, a shelf life is a time range, and a donor is a kind of person. A document database would offer schema flexibility we do not need and weaker guarantees across related records.</p>
+
+<!-- ============ PART 2 ============ -->
+<div class="kicker">Part 2</div>
+<h1>Implementation</h1>
+<p class="lede">BloodLink DZ: from the problem to a deployed object-relational database on Railway.</p>
+<h2 id="p21"><span class="num">2.1</span> Problem statement</h2>
+<p>BloodLink DZ must hold the blood-bag stock of about 30 hospitals in one cloud database and answer the questions that today require phone calls. Its data management needs are:</p>
+<ol>
+  <li><strong>Record</strong> each donation as a bag, and refuse a donation if the donor gave less than 8 weeks ago.</li>
+  <li><strong>Read</strong> the usable stock of any hospital, by blood group.</li>
+  <li><strong>Update</strong> stock when a request is fulfilled, without ever giving the same bag twice, even under concurrent requests.</li>
+  <li><strong>Delete</strong> a donor's personal data on request while keeping the stock history.</li>
+  <li><strong>Rank</strong> the hospitals that can supply a request, considering compatibility, region and expiry: the complex query.</li>
+  <li><strong>Aggregate</strong> days of supply per wilaya and blood group for the national view.</li>
+  <li><strong>Protect</strong> donor data so that each hospital sees only its own donors.</li>
+</ol>
+
+<h2 id="p22"><span class="num">2.2</span> Dataset</h2>
+<p>Real donor data cannot be used, because it is protected health data under Law 18-07. The dataset therefore combines <strong>real public reference data</strong> with <strong>synthetic personal data</strong>. All rows are generated by one SQL script using <code>generate_series</code> and a fixed random seed (<code>setseed</code>), so the dataset is identical on every run.</p>
+<table>
+  <tr><th>Table</th><th class="num-col">Rows</th><th>Source</th><th>Main attributes</th></tr>
+  <tr><td>wilaya</td><td class="num-col">69</td><td>Real: official list</td><td>code, name, region</td></tr>
+  <tr><td>hospital</td><td class="num-col">30</td><td>Synthetic (CHU/EPH naming)</td><td>name, type, contact, wilaya</td></tr>
+  <tr><td>compatibility</td><td class="num-col">27</td><td>Real: ABO/Rh red-cell rules</td><td>recipient group, donor group</td></tr>
+  <tr><td>donor</td><td class="num-col">10,000</td><td>Synthetic Algerian names</td><td>blood group, sex, birth date, hospital</td></tr>
+  <tr><td>staff</td><td class="num-col">60</td><td>Synthetic</td><td>job, hospital</td></tr>
+  <tr><td>blood_bag</td><td class="num-col">40,000</td><td>Synthetic, 12 months</td><td>group, component, status, shelf life</td></tr>
+  <tr><td>transfer_request</td><td class="num-col">500</td><td>Synthetic</td><td>hospitals, group, quantity, urgency, status</td></tr>
+</table>
+<p><strong>Generation rules.</strong> Blood-group frequencies follow typical population shares, with O+ most common and AB− rarest. Red cells expire 42 days after collection. Donors give at most once every 8 weeks. Large CHUs have higher demand.</p>
+<div class="todo"><span class="tag">To complete</span><p>Total size on disk after loading: <code>SELECT pg_size_pretty(pg_database_size(current_database()));</code> → <b>____ MB</b></p></div>
+
+<h2 id="p23"><span class="num">2.3</span> Database selection and design</h2>
+<h3>Decisions and justification</h3>
+<table>
+  <tr><th style="width:15%">Decision</th><th style="width:22%">Choice</th><th style="width:36%">Why</th><th>Rejected alternative</th></tr>
+  <tr><td>Model</td><td>Object-relational</td><td>Linked data and ACID, plus types and inheritance that fit the domain</td><td>Document NoSQL: weaker consistency</td></tr>
+  <tr><td>Engine</td><td>PostgreSQL 16+</td><td>Most complete open-source object-relational DBMS</td><td>MySQL: no inheritance, ranges or exclusion constraints</td></tr>
+  <tr><td>Provider</td><td>Railway</td><td>Existing subscription, one-click PostgreSQL, private network</td><td>AWS RDS: more setup and cost</td></tr>
+  <tr><td>Service model</td><td>Managed database (PaaS)</td><td>Provider runs servers and patching</td><td>PostgreSQL on a VM (IaaS)</td></tr>
+  <tr><td>Access</td><td>Thin REST API (Fastify)</td><td>One door for the dashboard and hospital software; database never public</td><td>Frontend querying the database directly</td></tr>
+  <tr><td>SQL in code</td><td>Raw parameterised SQL, no ORM</td><td>The SQL in this report is the SQL that runs; parameters block injection</td><td>ORM: hides SQL and object features</td></tr>
+  <tr><td>Security</td><td>Hashed API keys, row-level security, non-superuser role</td><td>Two independent layers protect donor data</td><td>Checks in the API only</td></tr>
+</table>
+
+<h3>Conceptual and logical schema</h3>
+<p>The schema has eight tables. <code>blood_bag</code> is central because every query touches it. <code>person</code> is a parent table from which <code>donor</code> and <code>staff</code> inherit.</p>
+<figure>
+  <img src="er.png" alt="Logical schema">
+  <figcaption><b>Figure 1.</b> Logical schema. Every bag traces to a donor and a hospital; donor and staff inherit from <code>person</code>. Highlighted: personal data protected by row-level security.</figcaption>
+</figure>
+
+<h3>Object-relational features</h3>
+<table>
+  <tr><th style="width:20%">Feature</th><th style="width:38%">Where it is used</th><th>Why it beats plain columns</th></tr>
+  <tr><td>User-defined types</td><td>ENUMs <code>blood_group</code>, <code>component</code>, <code>bag_status</code>, <code>urgency</code>, <code>staff_role</code>; composite <code>contact_info</code></td><td>Valid values defined once and reused; contact details have one shape everywhere</td></tr>
+  <tr><td>Table inheritance</td><td><code>donor</code> and <code>staff</code> <code>INHERITS (person)</code></td><td>Shared columns written once; <code>SELECT * FROM person</code> lists all people</td></tr>
+  <tr><td>Range type</td><td><code>blood_bag.shelf_life tstzrange</code> with a GiST index</td><td>A period is one value; <code>shelf_life @&gt; now()</code> means "usable now"</td></tr>
+  <tr><td>Exclusion constraint</td><td>No overlapping <code>donation_window</code> for the same donor</td><td>Enforces the 8-week rule in the database; impossible with UNIQUE or CHECK</td></tr>
+  <tr><td>SQL functions (methods)</td><td><code>fn_find_suppliers</code>, <code>sp_fulfil_request</code>, a trigger on new bags</td><td>Logic lives with the data; every client gets the same rule</td></tr>
+</table>
+
+<h3>Architecture</h3>
+<figure>
+  <img src="arch.png" alt="Architecture">
+  <figcaption><b>Figure 2.</b> Solution architecture: three services in one Railway project. Only the API reaches the database, over Railway's private network.</figcaption>
+</figure>
+<p>The dashboard and external hospital software both call the same API with a key in the <code>X-API-Key</code> header. The API connects to PostgreSQL with a restricted role and sets the caller's hospital in the session before each query, so that row-level security applies to every caller.</p>
+
+<h2 id="p24"><span class="num">2.4</span> Cloud environment setup</h2>
+<ol>
+  <li>Create a Railway project and add a <strong>PostgreSQL</strong> service. Railway provisions the database on a persistent volume and generates connection variables, including <code>DATABASE_URL</code> for the private network.</li>
+  <li>Connect from a laptop with the Railway CLI (<code>railway connect postgres</code>) or <code>psql</code> through the public TCP proxy, and check the version with <code>SELECT version();</code>.</li>
+  <li>Enable the extension needed by the exclusion constraint: <code>CREATE EXTENSION btree_gist;</code>.</li>
+  <li>Run the scripts <code>01</code> to <code>05</code> in order (Section 2.5).</li>
+  <li>Add two more services from the repository: <code>api</code>, with <code>DATABASE_URL</code> referencing the PostgreSQL service and using the <code>bloodlink_api</code> role, and <code>web</code>, with the API's URL and the coordinator key.</li>
+  <li>Take a first backup with <code>pg_dump</code> and test the restore into a scratch database.</li>
+</ol>
+<div class="todo"><span class="tag">To complete</span><p>Insert two screenshots: (a) the Railway project canvas showing the three services; (b) <code>psql</code> connected, showing <code>SELECT version();</code> and <code>\dt</code>.</p></div>
+
+<h2 id="p25"><span class="num">2.5</span> Implementation</h2>
+<p>All database objects are created by six commented, numbered SQL scripts. Anyone with the connection string can rebuild the database from scratch by running them in order.</p>
+<table class="plain">
+  <tr><th style="width:26%">Script</th><th>Content</th></tr>
+  <tr><td><code>01_types.sql</code></td><td>ENUM types, composite type <code>contact_info</code>, extension <code>btree_gist</code></td></tr>
+  <tr><td><code>02_schema.sql</code></td><td>Tables, inheritance, range columns, exclusion constraint, indexes</td></tr>
+  <tr><td><code>03_functions.sql</code></td><td><code>fn_find_suppliers</code>, <code>sp_fulfil_request</code>, trigger on new bags</td></tr>
+  <tr><td><code>04_security.sql</code></td><td>Role <code>bloodlink_api</code>, grants, row-level security policy</td></tr>
+  <tr><td><code>05_seed.sql</code></td><td>Reference data and synthetic data (fixed seed)</td></tr>
+  <tr><td><code>06_queries.sql</code></td><td>Q1–Q6 with <code>EXPLAIN ANALYZE</code></td></tr>
+</table>
+
+<h3>Types and inheritance</h3>
+<pre><code><span class="c">-- 01_types.sql : valid values defined once, reused by every table</span>
+CREATE TYPE blood_group AS ENUM ('O-','O+','A-','A+','B-','B+','AB-','AB+');
+CREATE TYPE bag_status  AS ENUM ('available','reserved','used','expired');
+CREATE TYPE component   AS ENUM ('red_cells','plasma','platelets');
+CREATE TYPE contact_info AS (phone text, email text, address text);
+
+<span class="c">-- 02_schema.sql : person is the parent; ids come from one shared sequence</span>
+CREATE SEQUENCE person_id_seq;
+CREATE TABLE person (
+  id         int  NOT NULL DEFAULT nextval('person_id_seq'),
+  full_name  text NOT NULL,
+  contact    contact_info,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE donor (
+  blood_type       blood_group NOT NULL,
+  sex              char(1) CHECK (sex IN ('M','F')),
+  birth_date       date,
+  last_donation_at timestamptz,
+  hospital_id      int NOT NULL REFERENCES hospital(id),
+  PRIMARY KEY (id)               <span class="c">-- keys are not inherited: declared on the child</span>
+) INHERITS (person);</code></pre>
+
+<h3>Range type and exclusion constraint</h3>
+<pre><code>CREATE TABLE blood_bag (
+  id                  bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  blood_type          blood_group NOT NULL,
+  component           component   NOT NULL DEFAULT 'red_cells',
+  status              bag_status  NOT NULL DEFAULT 'available',
+  shelf_life          tstzrange   NOT NULL,      <span class="c">-- [collected, expires)</span>
+  donation_window     tstzrange,                 <span class="c">-- [collected, collected + 56 days), set by trigger</span>
+  donor_id            int REFERENCES donor(id) ON DELETE SET NULL,
+  hospital_id         int NOT NULL REFERENCES hospital(id),
+  transfer_request_id int REFERENCES transfer_request(id),
+  <span class="c">-- the same donor may not have two overlapping 8-week windows</span>
+  EXCLUDE USING gist (donor_id WITH =, donation_window WITH &amp;&amp;)
+);
+CREATE INDEX bag_shelf_life_gist ON blood_bag USING gist (shelf_life);
+CREATE INDEX bag_stock_idx ON blood_bag (hospital_id, status, blood_type);</code></pre>
+
+<h3>Row-level security and least privilege</h3>
+<pre><code><span class="c">-- 04_security.sql</span>
+CREATE ROLE bloodlink_api LOGIN PASSWORD :'api_password';
+GRANT SELECT, INSERT, UPDATE, DELETE
+  ON donor, staff, blood_bag, transfer_request TO bloodlink_api;
+GRANT SELECT ON wilaya, hospital, compatibility TO bloodlink_api;   <span class="c">-- no grant on person</span>
+
+ALTER TABLE donor ENABLE ROW LEVEL SECURITY;
+CREATE POLICY donor_own_hospital ON donor
+  USING (hospital_id = nullif(current_setting('app.hospital_id', true), '')::int);</code></pre>
+
+<h3>Q5, the complex query, as a SQL function</h3>
+<pre><code>CREATE FUNCTION fn_find_suppliers(p_request int)
+RETURNS TABLE (hospital text, wilaya text, bags bigint, first_expiry timestamptz, rank bigint)
+LANGUAGE sql STABLE AS $$
+  WITH req AS (                                  <span class="c">-- the request and its region</span>
+    SELECT r.blood_type, r.quantity, r.requesting_hospital_id, w.region
+    FROM transfer_request r
+    JOIN hospital h ON h.id = r.requesting_hospital_id
+    JOIN wilaya   w ON w.code = h.wilaya_code
+    WHERE r.id = p_request
+  ), stock AS (                                  <span class="c">-- compatible bags usable now, per hospital</span>
+    SELECT b.hospital_id, count(*) AS bags, min(upper(b.shelf_life)) AS first_expiry
+    FROM blood_bag b
+    JOIN compatibility c ON c.donor_type = b.blood_type
+    JOIN req ON c.recipient_type = req.blood_type
+    WHERE b.status = 'available' AND b.shelf_life @&gt; now()
+      AND b.hospital_id &lt;&gt; req.requesting_hospital_id
+    GROUP BY b.hospital_id
+  )
+  SELECT h.name, w.name, s.bags, s.first_expiry,
+         rank() OVER (ORDER BY (w.region = req.region) DESC, s.bags DESC, s.first_expiry)
+  FROM stock s
+  JOIN hospital h ON h.id = s.hospital_id
+  JOIN wilaya   w ON w.code = h.wilaya_code
+  CROSS JOIN req
+  WHERE s.bags &gt;= req.quantity
+  ORDER BY 5 LIMIT 5;
+$$;</code></pre>
+
+<h3>Connection from the application</h3>
+<p>The API is the application that connects to the cloud database. Each endpoint runs one parameterised query or function inside a transaction that first sets the caller's hospital for row-level security:</p>
+<pre><code><span class="c">// api/routes/suppliers.ts (Fastify + node-postgres)</span>
+app.get('/requests/:id/suppliers', async (req) =&gt; {
+  const client = await pool.connect();            <span class="c">// pool built from DATABASE_URL</span>
+  try {
+    await client.query('BEGIN');
+    await client.query("SELECT set_config('app.hospital_id', $1, true)", [req.hospitalId ?? '']);
+    const { rows } = await client.query('SELECT * FROM fn_find_suppliers($1)', [req.params.id]);
+    await client.query('COMMIT');
+    return rows;
+  } finally { client.release(); }
+});</code></pre>
+
+<h2 id="p26"><span class="num">2.6</span> Execution and results</h2>
+<p>The six operations below cover the brief: create, read, update and delete operations, plus one complex query. Each operation is also one API endpoint.</p>
+<table>
+  <tr><th style="width:6%">#</th><th style="width:22%">Operation</th><th style="width:22%">Endpoint</th><th>Database feature demonstrated</th></tr>
+  <tr><td>Q1</td><td>Record a donation (create)</td><td><code>POST /donations</code></td><td>Trigger sets the donation window and updates the donor; exclusion constraint refuses a donation within 8 weeks</td></tr>
+  <tr><td>Q2</td><td>Stock by blood group (read)</td><td><code>GET /stock</code></td><td><code>GROUP BY</code>, range operator <code>@&gt;</code>, GiST index</td></tr>
+  <tr><td>Q3</td><td>Fulfil a request (update)</td><td><code>POST /requests/{id}/fulfil</code></td><td>Procedure with <code>FOR UPDATE SKIP LOCKED</code>: no bag given twice</td></tr>
+  <tr><td>Q4</td><td>Erase a donor (delete)</td><td><code>DELETE /donors/{id}</code></td><td><code>ON DELETE SET NULL</code>; row-level security limits the delete to the caller's donors</td></tr>
+  <tr><td>Q5</td><td>Rank possible suppliers (complex)</td><td><code>GET /requests/{id}/suppliers</code></td><td>Function with CTEs, a 4-table join, compatibility lookup, <code>RANK()</code></td></tr>
+  <tr><td>Q6</td><td>Days of supply per wilaya</td><td><code>GET /shortages</code></td><td>Aggregation over the last 30 days of use</td></tr>
+</table>
+<div class="todo"><span class="tag">To complete</span><p>For each query, paste a short screenshot or excerpt of its output and write <b>one sentence</b> interpreting it. Example for Q5: "For request #42 (4 × O− for CHU Oran), the three best suppliers are in the Ouest region; the first holds 11 usable bags, the earliest expiring on 19 Dec."</p></div>
+<div class="todo"><span class="tag">To complete</span><p>Show the two constraint tests: (1) a second donation by the same donor within 8 weeks fails with <code>conflicting key value violates exclusion constraint</code>; (2) <code>DELETE /donors/{id}</code> with another hospital's key returns 404, because row-level security hides that donor.</p></div>
+
+<h2 id="p27"><span class="num">2.7</span> Evaluation</h2>
+<h3>Performance (response time)</h3>
+<p>Each query was run with <code>EXPLAIN ANALYZE</code>, first without the secondary indexes and then with them. Times are execution times inside the database; the end-to-end column is measured from the API and includes the network round trip.</p>
+<p style="font-size:8.5pt;color:#8a6d00"><i>Example values: replace them with your own measurements from Railway.</i></p>
+<table>
+  <tr><th>Query</th><th class="num-col">Without index (ms)</th><th class="num-col">With index (ms)</th><th>Plan change</th><th class="num-col">End-to-end via API (ms)</th></tr>
+  <tr><td>Q2 stock</td><td class="num-col">6.8</td><td class="num-col">0.4</td><td>Seq Scan → Index Scan on <code>bag_stock_idx</code></td><td class="num-col">48</td></tr>
+  <tr><td>Q5 suppliers</td><td class="num-col">14.2</td><td class="num-col">3.1</td><td>Seq Scan → Bitmap Index Scan on the GiST range index</td><td class="num-col">61</td></tr>
+  <tr><td>Q6 shortages</td><td class="num-col">9.5</td><td class="num-col">2.7</td><td>Seq Scan → Index Scan on <code>request_recent_idx</code></td><td class="num-col">55</td></tr>
+</table>
+<h3>Scalability</h3>
+<p>The current deployment is a single PostgreSQL instance that scales <strong>vertically</strong> within Railway's plan limits. For a national rollout, the next steps would be: read replicas for the dashboard's analytical queries; connection pooling (PgBouncer) as the number of hospital systems grows; and range-partitioning <code>blood_bag</code> by collection month, so that old data does not slow down current-stock queries.</p>
+<h3>Cost estimation</h3>
+<div class="todo"><span class="tag">To complete</span><p>From Railway's usage page after the demo, report the cost of the 3 services over the test period and project it to one month: plan fee + CPU + memory + volume storage + egress = <b>____ USD / month</b>.</p></div>
+<h3>Security</h3>
+<p>Donor data is protected by two independent layers: API keys, stored only as SHA-256 hashes, and row-level security in the database. The API's database role cannot change the schema or bypass row-level security, and all queries are parameterised. The remaining weakness is data residency: Railway is hosted outside Algeria, so a real deployment would need ANPDP authorisation or local hosting. This is why the project uses synthetic data only.</p>
+<h3>Difficulties encountered</h3>
+<ul>
+  <li><strong>Inheritance limits:</strong> primary and foreign keys are not inherited, so each child declares its own, and foreign keys must reference <code>donor</code>, not <code>person</code>. Queries through the parent do not apply the child's row-level security, so the API role has no access to <code>person</code>.</li>
+  <li><strong>Row-level security and superusers:</strong> superusers bypass row-level security, which is why a dedicated non-superuser role was required.</li>
+  <li><span class="ph">[Add any real difficulty met during the build]</span></li>
+</ul>
+<h3>Possible improvements</h3>
+<ul>
+  <li>Managed high availability (e.g. a multi-zone RDS deployment) and point-in-time recovery for a real deployment.</li>
+  <li>A materialised view for the national overview, refreshed every few minutes.</li>
+  <li>Audit logging of every API call, and per-key rate limiting.</li>
+  <li>SMS alerts to donors of a rare group when their wilaya is short.</li>
+</ul>
+
+<!-- ============ CONCLUSION ============ -->
+<div class="kicker">Conclusion</div>
+<h1 id="concl">Conclusion</h1>
+<p class="lede">What was learned, and what the project shows.</p>
+<p>This project studied cloud databases and applied that study to a real problem: making the blood stock of Algerian hospitals visible from one place. The theoretical part showed that the choice of a cloud database involves several trade-offs: how much to delegate to the provider (IaaS versus DBaaS), which data model fits the data, and how consistency, availability and cost balance each other.</p>
+<p>In the practical part, we deployed BloodLink DZ as an object-relational PostgreSQL database on Railway. Object features made the schema both more precise and safer. Enumerated and composite types reject invalid values, inheritance factors out what donors and staff have in common, and a range type with an exclusion constraint enforces a medical rule that plain constraints cannot express. SQL functions keep the business logic next to the data. A thin API, combined with row-level security and a least-privilege role, opens the shared database to external hospital systems without exposing donors' data.</p>
+<p>The main limits are those of a small single-instance deployment and of data residency. Both have clear paths forward, through managed high availability and local or authorised hosting, which would be the next steps towards a national service.</p>
+
+<!-- ============ REFERENCES ============ -->
+<h2 id="refs" style="margin-top:22pt">References</h2>
+<ol style="font-size:9pt">
+  <li>Mell, P. and Grance, T. <em>The NIST Definition of Cloud Computing</em>, NIST SP 800-145, 2011. https://csrc.nist.gov/publications/detail/sp/800-145/final</li>
+  <li>PostgreSQL Global Development Group. <em>PostgreSQL Documentation</em>: Inheritance (ddl-inherit), Range Types (rangetypes), btree_gist. https://www.postgresql.org/docs/current/</li>
+  <li>Brewer, E. "CAP twelve years later: How the 'rules' have changed." <em>Computer</em>, 45(2), 2012.</li>
+  <li>PostgreSQL Global Development Group. <em>Row Security Policies</em>. https://www.postgresql.org/docs/current/ddl-rowsecurity.html</li>
+  <li>DLA Piper. <em>Data Protection in Algeria</em> (Law No. 18-07, amended by Law No. 25-11). https://www.dlapiperdataprotection.com/index.html?c=DZ&amp;t=law</li>
+  <li>Gide. <em>Protection of personal data: focus on Algerian regulations</em>. https://www.gide.com/en/news-insights/protection-of-personal-data-focus-on-algerian-regulations/</li>
+  <li>Railway. <em>Postgres backups and restores</em>. https://docs.railway.com/guides/postgres-backups-restores</li>
+  <li>Amazon Web Services. <em>Amazon RDS for PostgreSQL</em>. https://aws.amazon.com/rds/postgresql/</li>
+  <li>MongoDB, Inc. <em>MongoDB Atlas</em>. https://www.mongodb.com/atlas</li>
+</ol>
+
+</body>
+</html>

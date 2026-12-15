@@ -1,0 +1,3 @@
+stock?hospital_id=1 median_s=0.111003
+requests/179/suppliers median_s=0.108559
+shortages median_s=0.113524

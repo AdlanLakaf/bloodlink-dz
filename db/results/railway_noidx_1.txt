@@ -1,0 +1,322 @@
+Pager usage is off.
+SET
+Parameters: hospital 1 , donor 7 , request 1 , supplier 5
+=== Q1 record a donation
+BEGIN
+                                        QUERY PLAN                                         
+-------------------------------------------------------------------------------------------
+ Insert on blood_bag (actual time=1.320..1.321 rows=1.00 loops=1)
+   Buffers: shared hit=130 dirtied=5
+   ->  Index Scan using donor_pkey on donor d (actual time=0.047..0.048 rows=1.00 loops=1)
+         Index Cond: (id = 7)
+         Index Searches: 1
+         Buffers: shared hit=15 dirtied=1
+ Planning:
+   Buffers: shared hit=6
+ Planning Time: 0.126 ms
+ Trigger for constraint blood_bag_donor_id_fkey: time=0.105 calls=1
+ Trigger for constraint blood_bag_hospital_id_fkey: time=0.046 calls=1
+ Trigger for constraint blood_bag_transfer_request_id_fkey: time=0.004 calls=1
+ Trigger bag_before_insert: time=0.322 calls=1
+ Execution Time: 1.503 ms
+(14 rows)
+
+ROLLBACK
+=== Q2 stock by blood group
+                                                 QUERY PLAN                                                 
+------------------------------------------------------------------------------------------------------------
+ GroupAggregate (actual time=2.059..2.132 rows=7.00 loops=1)
+   Group Key: blood_type
+   Buffers: shared hit=541
+   ->  Sort (actual time=2.045..2.058 rows=364.00 loops=1)
+         Sort Key: blood_type
+         Sort Method: quicksort  Memory: 42kB
+         Buffers: shared hit=541
+         ->  Seq Scan on blood_bag b (actual time=0.014..1.979 rows=364.00 loops=1)
+               Filter: ((hospital_id = 1) AND (status = 'available'::bag_status) AND (shelf_life @> now()))
+               Rows Removed by Filter: 39637
+               Buffers: shared hit=536
+ Planning:
+   Buffers: shared hit=4
+ Planning Time: 0.114 ms
+ Execution Time: 2.160 ms
+(15 rows)
+
+=== Q3 fulfil a request (bag-picking step)
+BEGIN
+                                                                              QUERY PLAN                                                                               
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=1.793..1.801 rows=3.00 loops=1)
+   Buffers: shared hit=550 dirtied=3
+   InitPlan 1
+     ->  Index Scan using transfer_request_pkey on transfer_request (actual time=0.007..0.008 rows=1.00 loops=1)
+           Index Cond: (id = 1)
+           Index Searches: 1
+           Buffers: shared hit=3
+   ->  LockRows (actual time=1.783..1.791 rows=3.00 loops=1)
+         Buffers: shared hit=547 dirtied=3
+         ->  Sort (actual time=1.763..1.764 rows=3.00 loops=1)
+               Sort Key: (upper(b.shelf_life))
+               Sort Method: quicksort  Memory: 25kB
+               Buffers: shared hit=544
+               ->  Nested Loop (actual time=0.148..1.755 rows=15.00 loops=1)
+                     Join Filter: (c.donor_type = b.blood_type)
+                     Rows Removed by Join Filter: 359
+                     Buffers: shared hit=544
+                     ->  Nested Loop (actual time=0.009..0.044 rows=2.00 loops=1)
+                           Join Filter: (c.recipient_type = r.blood_type)
+                           Rows Removed by Join Filter: 25
+                           Buffers: shared hit=8
+                           ->  Seq Scan on transfer_request r (actual time=0.005..0.037 rows=1.00 loops=1)
+                                 Filter: (id = 1)
+                                 Rows Removed by Filter: 499
+                                 Buffers: shared hit=7
+                           ->  Seq Scan on compatibility c (actual time=0.002..0.004 rows=27.00 loops=1)
+                                 Buffers: shared hit=1
+                     ->  Materialize (actual time=0.009..0.846 rows=187.00 loops=2)
+                           Storage: Memory  Maximum Storage: 28kB
+                           Buffers: shared hit=536
+                           ->  Seq Scan on blood_bag b (actual time=0.016..1.652 rows=187.00 loops=1)
+                                 Filter: ((hospital_id = 5) AND (status = 'available'::bag_status) AND (component = 'red_cells'::component) AND (shelf_life @> now()))
+                                 Rows Removed by Filter: 39814
+                                 Buffers: shared hit=536
+ Planning:
+   Buffers: shared hit=3
+ Planning Time: 0.182 ms
+ Execution Time: 1.829 ms
+(38 rows)
+
+ROLLBACK
+=== Q3 fulfil a request (whole procedure, timed on the server)
+ set_config | set_config 
+------------+------------
+ 1          | 5
+(1 row)
+
+BEGIN
+psql:db/07_queries.sql:127: NOTICE:  Procedure Time: 3.520 ms
+DO
+ id |  status   | supplying_hospital_id |         fulfilled_at          
+----+-----------+-----------------------+-------------------------------
+  1 | fulfilled |                     5 | 2026-12-14 03:27:49.800159+00
+(1 row)
+
+ROLLBACK
+=== Q4 erase a donor
+BEGIN
+                                       QUERY PLAN                                        
+-----------------------------------------------------------------------------------------
+ Delete on donor (actual time=0.066..0.068 rows=1.00 loops=1)
+   Buffers: shared hit=6
+   ->  Index Scan using donor_pkey on donor (actual time=0.046..0.047 rows=1.00 loops=1)
+         Index Cond: (id = 7)
+         Index Searches: 1
+         Buffers: shared hit=3
+ Planning Time: 0.300 ms
+ Trigger for constraint blood_bag_donor_id_fkey: time=0.389 calls=1
+ Execution Time: 0.490 ms
+(9 rows)
+
+ bags_kept_without_donor 
+-------------------------
+                       8
+(1 row)
+
+ROLLBACK
+=== Q5 rank possible suppliers
+                                                                                        QUERY PLAN                                                                                         
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Subquery Scan on fn_find_suppliers (actual time=2.941..2.950 rows=5.00 loops=1)
+   Buffers: shared hit=549
+   ->  Limit (actual time=2.939..2.948 rows=5.00 loops=1)
+         Buffers: shared hit=549
+         CTE req
+           ->  Nested Loop (actual time=0.048..0.054 rows=1.00 loops=1)
+                 Buffers: shared hit=9
+                 ->  Hash Join (actual time=0.040..0.045 rows=1.00 loops=1)
+                       Hash Cond: (h_1.id = r.requesting_hospital_id)
+                       Buffers: shared hit=7
+                       ->  Seq Scan on hospital h_1 (actual time=0.005..0.008 rows=30.00 loops=1)
+                             Buffers: shared hit=2
+                       ->  Hash (actual time=0.019..0.019 rows=1.00 loops=1)
+                             Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                             Buffers: shared hit=5
+                             ->  Index Scan using transfer_request_pkey on transfer_request r (actual time=0.013..0.016 rows=1.00 loops=1)
+                                   Index Cond: (id = 1)
+                                   Index Searches: 1
+                                   Buffers: shared hit=5
+                 ->  Index Scan using wilaya_pkey on wilaya w_1 (actual time=0.007..0.007 rows=1.00 loops=1)
+                       Index Cond: (code = h_1.wilaya_code)
+                       Index Searches: 1
+                       Buffers: shared hit=2
+         ->  Sort (actual time=2.939..2.943 rows=5.00 loops=1)
+               Sort Key: (rank() OVER w1)
+               Sort Method: top-N heapsort  Memory: 25kB
+               Buffers: shared hit=549
+               ->  WindowAgg (actual time=2.922..2.935 rows=27.00 loops=1)
+                     Window: w1 AS (ORDER BY ((w.region = req.region)), s.bags, s.first_expiry ROWS UNBOUNDED PRECEDING)
+                     Storage: Memory  Maximum Storage: 17kB
+                     Buffers: shared hit=549
+                     ->  Sort (actual time=2.914..2.920 rows=27.00 loops=1)
+                           Sort Key: ((w.region = req.region)) DESC, s.bags DESC, s.first_expiry
+                           Sort Method: quicksort  Memory: 26kB
+                           Buffers: shared hit=549
+                           ->  Hash Join (actual time=2.879..2.903 rows=27.00 loops=1)
+                                 Hash Cond: (h.wilaya_code = w.code)
+                                 Buffers: shared hit=549
+                                 ->  Nested Loop (actual time=2.852..2.867 rows=27.00 loops=1)
+                                       Join Filter: (s.bags >= req.quantity)
+                                       Rows Removed by Join Filter: 2
+                                       Buffers: shared hit=548
+                                       ->  CTE Scan on req (actual time=0.049..0.050 rows=1.00 loops=1)
+                                             Storage: Memory  Maximum Storage: 17kB
+                                             Buffers: shared hit=9
+                                       ->  Hash Join (actual time=2.801..2.812 rows=29.00 loops=1)
+                                             Hash Cond: (h.id = s.hospital_id)
+                                             Buffers: shared hit=539
+                                             ->  Seq Scan on hospital h (actual time=0.002..0.005 rows=30.00 loops=1)
+                                                   Buffers: shared hit=2
+                                             ->  Hash (actual time=2.789..2.792 rows=29.00 loops=1)
+                                                   Buckets: 1024  Batches: 1  Memory Usage: 10kB
+                                                   Buffers: shared hit=537
+                                                   ->  Subquery Scan on s (actual time=2.760..2.767 rows=29.00 loops=1)
+                                                         Buffers: shared hit=537
+                                                         ->  HashAggregate (actual time=2.759..2.764 rows=29.00 loops=1)
+                                                               Group Key: b.hospital_id
+                                                               Batches: 1  Memory Usage: 32kB
+                                                               Buffers: shared hit=537
+                                                               ->  Hash Join (actual time=0.078..2.679 rows=200.00 loops=1)
+                                                                     Hash Cond: (b.blood_type = c.donor_type)
+                                                                     Join Filter: (b.hospital_id <> req_1.requesting_hospital_id)
+                                                                     Rows Removed by Join Filter: 2
+                                                                     Buffers: shared hit=537
+                                                                     ->  Seq Scan on blood_bag b (actual time=0.008..2.503 rows=3326.00 loops=1)
+                                                                           Filter: ((status = 'available'::bag_status) AND (component = 'red_cells'::component) AND (shelf_life @> now()))
+                                                                           Rows Removed by Filter: 36675
+                                                                           Buffers: shared hit=536
+                                                                     ->  Hash (actual time=0.020..0.021 rows=2.00 loops=1)
+                                                                           Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                                                           Buffers: shared hit=1
+                                                                           ->  Hash Join (actual time=0.016..0.019 rows=2.00 loops=1)
+                                                                                 Hash Cond: (c.recipient_type = req_1.blood_type)
+                                                                                 Buffers: shared hit=1
+                                                                                 ->  Seq Scan on compatibility c (actual time=0.003..0.005 rows=27.00 loops=1)
+                                                                                       Buffers: shared hit=1
+                                                                                 ->  Hash (actual time=0.005..0.006 rows=1.00 loops=1)
+                                                                                       Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                                                                       ->  CTE Scan on req req_1 (actual time=0.000..0.004 rows=1.00 loops=1)
+                                                                                             Storage: Memory  Maximum Storage: 17kB
+                                 ->  Hash (actual time=0.019..0.019 rows=69.00 loops=1)
+                                       Buckets: 1024  Batches: 1  Memory Usage: 12kB
+                                       Buffers: shared hit=1
+                                       ->  Seq Scan on wilaya w (actual time=0.006..0.009 rows=69.00 loops=1)
+                                             Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=11
+ Planning Time: 1.618 ms
+ Execution Time: 3.065 ms
+(89 rows)
+
+      hospital      |     wilaya     | bags |         first_expiry          | rank 
+--------------------+----------------+------+-------------------------------+------
+ CHU Tlemcen        | Tlemcen        |   15 | 2026-12-14 12:00:29.24065+00  |    1
+ CHU Sidi Bel Abbès | Sidi Bel Abbès |   10 | 2026-12-15 11:35:46.123448+00 |    2
+ CHU Oran           | Oran           |   10 | 2026-12-16 03:57:41.261831+00 |    3
+ EPH Tiaret         | Tiaret         |    5 | 2026-12-18 03:33:56.215818+00 |    4
+ CHU Tizi Ouzou     | Tizi Ouzou     |   14 | 2026-12-15 07:23:21.134294+00 |    5
+(5 rows)
+
+=== Q6 days of supply per wilaya
+                                                                       QUERY PLAN                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort (actual time=5.037..5.046 rows=138.00 loops=1)
+   Sort Key: (round(((COALESCE(s.bags, '0'::bigint))::numeric / NULLIF((((sum(r.quantity))::numeric / 30.0)), '0'::numeric)), 1)), w.code, r.blood_type
+   Sort Method: quicksort  Memory: 33kB
+   Buffers: shared hit=554
+   ->  Hash Left Join (actual time=4.619..4.980 rows=138.00 loops=1)
+         Hash Cond: ((h.wilaya_code = s.wilaya_code) AND (r.blood_type = s.blood_type))
+         Buffers: shared hit=548
+         ->  Hash Join (actual time=0.373..0.554 rows=138.00 loops=1)
+               Hash Cond: (h.wilaya_code = w.code)
+               Buffers: shared hit=10
+               ->  HashAggregate (actual time=0.351..0.506 rows=138.00 loops=1)
+                     Group Key: h.wilaya_code, r.blood_type
+                     Batches: 1  Memory Usage: 40kB
+                     Buffers: shared hit=9
+                     ->  Hash Join (actual time=0.019..0.260 rows=247.00 loops=1)
+                           Hash Cond: (r.requesting_hospital_id = h.id)
+                           Buffers: shared hit=9
+                           ->  Seq Scan on transfer_request r (actual time=0.005..0.188 rows=247.00 loops=1)
+                                 Filter: ((status <> 'cancelled'::request_status) AND (created_at >= (now() - '30 days'::interval)))
+                                 Rows Removed by Filter: 253
+                                 Buffers: shared hit=7
+                           ->  Hash (actual time=0.010..0.011 rows=30.00 loops=1)
+                                 Buckets: 1024  Batches: 1  Memory Usage: 10kB
+                                 Buffers: shared hit=2
+                                 ->  Seq Scan on hospital h (actual time=0.003..0.006 rows=30.00 loops=1)
+                                       Buffers: shared hit=2
+               ->  Hash (actual time=0.017..0.018 rows=69.00 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 12kB
+                     Buffers: shared hit=1
+                     ->  Seq Scan on wilaya w (actual time=0.008..0.011 rows=69.00 loops=1)
+                           Buffers: shared hit=1
+         ->  Hash (actual time=4.236..4.237 rows=212.00 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 18kB
+               Buffers: shared hit=538
+               ->  Subquery Scan on s (actual time=4.161..4.196 rows=212.00 loops=1)
+                     Buffers: shared hit=538
+                     ->  HashAggregate (actual time=4.160..4.180 rows=212.00 loops=1)
+                           Group Key: h_1.wilaya_code, b.blood_type
+                           Batches: 1  Memory Usage: 56kB
+                           Buffers: shared hit=538
+                           ->  Hash Join (actual time=0.020..3.448 rows=3326.00 loops=1)
+                                 Hash Cond: (b.hospital_id = h_1.id)
+                                 Buffers: shared hit=538
+                                 ->  Seq Scan on blood_bag b (actual time=0.008..2.980 rows=3326.00 loops=1)
+                                       Filter: ((status = 'available'::bag_status) AND (component = 'red_cells'::component) AND (shelf_life @> now()))
+                                       Rows Removed by Filter: 36675
+                                       Buffers: shared hit=536
+                                 ->  Hash (actual time=0.010..0.010 rows=30.00 loops=1)
+                                       Buckets: 1024  Batches: 1  Memory Usage: 10kB
+                                       Buffers: shared hit=2
+                                       ->  Seq Scan on hospital h_1 (actual time=0.003..0.006 rows=30.00 loops=1)
+                                             Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=28
+ Planning Time: 0.468 ms
+ Execution Time: 5.162 ms
+(56 rows)
+
+=== Test 1: a second donation within 8 weeks is refused
+ set_config 
+------------
+ 117
+(1 row)
+
+psql:db/07_queries.sql:214: NOTICE:  refused as expected: conflicting key value violates exclusion constraint "one_donation_per_8_weeks"
+DO
+=== Test 2: row-level security as bloodlink_api
+BEGIN
+SET
+ set_config 
+------------
+ 3
+(1 row)
+
+ donors_seen_by_hospital_3 
+---------------------------
+                       494
+(1 row)
+
+DELETE 0
+ set_config 
+------------
+ 
+(1 row)
+
+ donors_seen_by_coordinator 
+----------------------------
+                          0
+(1 row)
+
+ROLLBACK

@@ -1,0 +1,22 @@
+# Secrets: never commit (connection strings, API keys, passwords)
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+.next/
+dist/
+*.tsbuildinfo
+
+# Database dumps (contain all data, including donor rows)
+*.dump
+backups/
+
+# Local tooling and design-process scratch files
+.idea/
+.impeccable/
+.claude/
+
+# Duplicate of report/BloodLink DZ - Report.pdf
+/BloodLink DZ - Report.pdf
