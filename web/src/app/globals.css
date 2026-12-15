@@ -452,7 +452,7 @@ select, input {
 .segbar-list { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; font-size: 13px; }
 .segbar-list li { display: grid; grid-template-columns: 10px 1fr auto 44px; gap: 10px; align-items: center; }
 .segbar-list li > :last-child { text-align: right; }
-.charts-section { margin-top: 36px; }
+.charts-section { margin-top: 4px; } /* sits close to the section above: the charts continue its story */
 @media (max-width: 760px) { .tile + .tile { padding-left: 0; border-left: 0; } .tile { border-bottom: 1px solid var(--rule); } }
 @media (prefers-reduced-motion: reduce) { .col, .hbar { transition: none; } }
 .xlabels span:last-child { display: flex; justify-content: flex-end; } /* the last date grows leftwards, never past the edge */
