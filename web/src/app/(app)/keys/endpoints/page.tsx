@@ -71,7 +71,7 @@ export default async function EndpointsPage() {
       <Tiles
         tiles={[
           { label: 'API', value: failing.length ? `${failing.length} failing` : 'Up', note: `running for ${uptime(h.uptime_s)} · Node ${h.node.replace(/^v/, '')}` },
-          { label: 'Database', value: h.db.ok ? `${h.db.latency_ms} ms` : 'Down', note: h.db.ok ? `PostgreSQL ${h.db.version} · ${h.db.size} · as ${h.db.connected_as}` : (h.db.error ?? 'probe failed') },
+          { label: 'Database', value: h.db.ok ? `${h.db.latency_ms} ms` : 'Down', note: h.db.ok ? `PostgreSQL ${h.db.version?.split(' ')[0]} · ${h.db.size} · as ${h.db.connected_as}` : (h.db.error ?? 'probe failed') },
           { label: 'Requests served', value: fmtInt(calls), note: `${server} server errors · ${client} refused (4xx) · since start` },
           { label: 'Endpoints', value: String(routes.length), note: `${used} called since start · ${routes.filter((r) => r.public).length} public` },
         ]}
