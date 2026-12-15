@@ -152,6 +152,17 @@ cd web && npm install && API_URL=http://localhost:3001 npm run dev
 Checks: `sh api/scripts/smoke.sh` (18 read-only checks) and `sh api/scripts/rbac_test.sh <api-url>`
 (39 role checks; it **writes data**, so run it on a test database only).
 
+## ☁️ Deployment
+
+Both services deploy from this repo on **Railway** (EU West). A push to `main` rebuilds only what changed:
+
+| Service | Root directory | Rebuilds when |
+|---|---|---|
+| `api` | `/api` | a file in `api/` changes |
+| `web` | `/web` | a file in `web/` changes |
+
+Database scripts in `db/` are run by hand with `psql`, in order: a schema change is never applied by a push.
+
 ## 🧪 Demo data
 
 Everything is **synthetic**: 69 wilayas, 30 hospitals, 5 transfusion centres, 10,000 donors, 40,000 bags.
